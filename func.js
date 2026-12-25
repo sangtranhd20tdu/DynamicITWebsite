@@ -1,85 +1,91 @@
-// 1. Tham chiếu đến các input theo id chuẩn xác từ index.html
-const nameInput = document.getElementById("name");
-const phoneInput = document.getElementById("phone");
-const emailInput = document.getElementById("email");
-const addressInput = document.getElementById("address");
-const submitBtn = document.querySelector(".primary-btn");
+const form = document.getElementById("registerForm");
+const button = form.querySelector("button");
+const feedback = document.getElementById("feedback");
+const unknown = "Chưa xác nhận được kết quả. Vui lòng liên hệ Khoa trước khi gửi lại để tránh đăng ký trùng.";
 
-// 2. Điền URL Web App chính xác mà bạn đã deploy thành công
-const GOOGLE_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxSOs7XPR-OyLQC3H_bZ46-1AHc7jhnE29sLPdsFcGgdbB9zNML_RvfVMeZFyYmfAk/exec"; 
-
-// Hàm kiểm tra định dạng email
-function isValidEmail(email) {
-  return /\S+@\S+\.\S+/.test(email);
+function validEmail(email) {
+  const parts = email.split("@");
+  if (parts.length !== 2 || parts[0].length > 64) return false;
+  const [local, domain] = parts;
+  return /^[a-z0-9!#$%&'*+/=?^_{}|~\x60-]+(?:\.[a-z0-9!#$%&'*+/=?^_{}|~\x60-]+)*$/i.test(local)
+    && domain.includes(".")
+    && domain.split(".").every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label));
 }
 
-// Sự kiện click nút Gửi
-submitBtn.addEventListener("click", function(e) {
-  e.preventDefault();
+const validationMessages = {
+  name: "Vui lòng nhập họ và tên.",
+  phone: "Vui lòng nhập số điện thoại di động.",
+  email: "Vui lòng nhập đúng định dạng email.",
+  address: "Vui lòng nhập tỉnh hoặc thành phố.",
+  level: "Vui lòng chọn hệ đào tạo."
+};
 
-  const name = nameInput.value.trim();
-  const phone = phoneInput.value.trim();
-  const email = emailInput.value.trim();
-  const address = addressInput.value.trim();
-
-  // || !email , email và
-  // Xác thực dữ liệu phía Frontend trước khi gửi
-  if (!name || !phone  || !address) {
-    alert("Vui lòng điền đủ họ tên, SĐT,  địa chỉ.");
-    return;
+form.addEventListener("invalid", event => {
+  const field = event.target;
+  if (field.validity.valueMissing || field.validity.typeMismatch) {
+    field.setCustomValidity(validationMessages[field.name]);
   }
-// Hàm kiểm tra nghiêm ngặt số điện thoại Việt Nam (Đúng định dạng đầu số và đủ 10 chữ số)
-function isValidVietnamesePhone(phone) {
-  const phoneRegex = /^(03|05|07|08|09)\d{8}$/;
-  return phoneRegex.test(phone);
-}
-  // if (!isValidEmail(email)) {
-  //   alert("Định dạng email không hợp lệ.");
-  //   return;
-  // }
-  if(!isValidVietnamesePhone(phone)){
-    alert("Định dạng số điện thoại không đúng!\nSố điện thoại bắt đầu bằng 0 và có 10 chữ số.");
-    return;
+}, true);
+
+form.addEventListener("input", event => {
+  if (event.target.name === "level") {
+    for (const radio of form.elements.namedItem("level")) radio.setCustomValidity("");
+  } else {
+    event.target.setCustomValidity("");
   }
-
-  // UX OPTIMIZATION: Khóa nút bấm để tránh người dùng nhấn spam liên tục tạo trùng lặp dữ liệu
-  submitBtn.disabled = true;
-  submitBtn.innerText = "Đang gửi thông tin...";
-
-  // Đóng gói dữ liệu dạng Object phẳng
-  const payload = {
-    name: name,
-    phone: "'" +phone,
-    email: email,
-    address: address
-  };
-
-  // 3. Thực hiện FETCH tối ưu hóa vượt rào CORS
-  fetch(GOOGLE_WEBAPP_URL, {
-    method: "POST",
-    mode: "no-cors", // Kỹ thuật cốt lõi: Bỏ qua việc kiểm tra CORS phản hồi từ Google
-    headers: {
-      "Content-Type": "text/plain;charset=utf-8" // Tránh kích hoạt request OPTIONS (Preflight)
-    },
-    body: JSON.stringify(payload)
-  })
-  .then(() => {
-    // Với mode "no-cors", nếu fetch không rơi vào .catch nghĩa là request đã gửi đi thành công!
-    alert("Đăng ký thành công! Chúng tôi sẽ liên hệ với bạn sớm nhất.");
-    window.location.href = 'https://khoacntt.thanhdong.edu.vn';
-    // Làm sạch Form sau khi nộp thành công
-    nameInput.value = "";
-    phoneInput.value = "";
-    emailInput.value = "";
-    addressInput.value = "";
-  })
-  .catch(error => {
-    console.error("Lỗi khi gửi dữ liệu:", error);
-    alert("Không thể kết nối đến server. Vui lòng kiểm tra lại mạng Internet!");
-  })
-  .finally(() => {
-    // Trả nút bấm về trạng thái sẵn sàng ban đầu
-    submitBtn.disabled = false;
-    submitBtn.innerText = "Gửi";
-  });
+  feedback.textContent = "";
 });
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (button.disabled) return;
+  feedback.className = "";
+  const data = Object.fromEntries(new FormData(form));
+  for (const key of Object.keys(data)) data[key] = data[key].trim();
+  data.phone = data.phone.replace(/[ .-]/g, "").replace(/^\+84/, "0");
+  const invalid = (key, message) => {
+    const field = form.elements.namedItem(key);
+    field.setCustomValidity(message);
+    field.reportValidity();
+  };
+  if (!data.name) return invalid("name", "Vui lòng nhập họ tên.");
+  if (!/^0[35789]\d{8}$/.test(data.phone)) return invalid("phone", "Vui lòng nhập số di động Việt Nam hợp lệ.");
+  if (data.email && !validEmail(data.email)) return invalid("email", "Vui lòng kiểm tra email.");
+  if (!data.address) return invalid("address", "Vui lòng nhập tỉnh hoặc thành phố.");
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(window.TDU_WEBAPP_URL)) {
+    feedback.textContent = "Trang chưa được cấu hình nhận đăng ký. Vui lòng liên hệ Khoa.";
+    return;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
+  for (const field of form.elements) field.disabled = true;
+  button.textContent = "Đang gửi…";
+  feedback.textContent = "";
+  try {
+    const response = await fetch(window.TDU_WEBAPP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify(data),
+      signal: controller.signal
+    });
+    if (!response.ok) throw new Error();
+    const result = await response.json();
+    if (result.status === "success" && result.saved === true) {
+      form.reset();
+      feedback.className = "success";
+      feedback.textContent = "Đăng ký thành công! Khoa sẽ liên hệ tư vấn cho bạn.";
+    } else if (result.status === "error" && result.saved !== true) {
+      feedback.textContent = "Chưa lưu được đăng ký. Vui lòng kiểm tra thông tin hoặc liên hệ Khoa.";
+    } else {
+      feedback.textContent = unknown;
+    }
+  } catch {
+    feedback.textContent = unknown;
+  } finally {
+    clearTimeout(timer);
+    for (const field of form.elements) field.disabled = false;
+    button.textContent = "Gửi đăng ký";
+  }
+});
+button.disabled = false;
