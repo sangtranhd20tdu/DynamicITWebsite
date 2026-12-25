@@ -70,22 +70,29 @@ form.addEventListener("submit", async event => {
       signal: controller.signal
     });
     if (!response.ok) throw new Error();
-    const result = await response.json();
-    if (result.status === "success" && result.saved === true) {
-      form.reset();
-      feedback.className = "success";
-      feedback.textContent = "Đăng ký thành công! Khoa sẽ liên hệ tư vấn cho bạn.";
-    } else if (result.status === "error" && result.saved !== true) {
-      feedback.textContent = "Chưa lưu được đăng ký. Vui lòng kiểm tra thông tin hoặc liên hệ Khoa.";
-    } else {
-      feedback.textContent = unknown;
-    }
-  } catch {
-    feedback.textContent = unknown;
-  } finally {
-    clearTimeout(timer);
-    for (const field of form.elements) field.disabled = false;
-    button.textContent = "Gửi đăng ký";
-  }
+   const result = await response.json();
+
+if (result.status === "success" && result.saved === true) {
+  form.reset();
+  alert("Đăng ký thành công! Chúng tôi sẽ liên hệ tư vấn trong thời gian ngắn nhất. Vui lòng kiểm tra email hoặc số điện thoại để nhận thông tin tư vấn.\n\nBạn sẽ được chuyển về trang chủ.");
+  window.location.href = "https://khoacntt.thanhdong.edu.vn";
+} else if (result.status === "error" && result.saved !== true) {
+  const reason = result.message || result.error || result.reason || "Vui lòng kiểm tra lại thông tin hoặc liên hệ Khoa.";
+  alert("Chưa lưu được đăng ký!\nLý do: " + reason);
+} else {
+  const reason = result.message || result.error || "Phản hồi không xác định từ máy chủ.";
+  alert("Có lỗi xảy ra!\nLý do: " + reason);
+}
+} catch (err) {
+  const reason =
+    err?.name === "AbortError"
+      ? "Quá thời gian chờ phản hồi từ máy chủ. Vui lòng thử lại."
+      : err?.message || "Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng và thử lại.";
+  alert("Gửi đăng ký thất bại!\nLý do: " + reason);
+} finally {
+  clearTimeout(timer);
+  for (const field of form.elements) field.disabled = false;
+  button.textContent = "Gửi đăng ký";
+}
 });
 button.disabled = false;
