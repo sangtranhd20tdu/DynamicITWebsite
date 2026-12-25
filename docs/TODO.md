@@ -70,3 +70,19 @@ Telegram/Google Chat/Zalo OA/Web Push, OTP, OAuth, upload hồ sơ, dashboard qu
 - [ ] Xác nhận người nhận được phép xem chi tiết, cấu hình DETAILS_TO nếu cần, kiểm tra mẫu trên Gmail khi được phép. Chưa thay đổi deployment.
 
 - [x] Mẫu thư chi tiết MAIL-Q7B2 ngày 26/12/2026 đã xác nhận trong Gmail Đã gửi, đủ 6 trường và liên kết đúng dòng. Còn kiểm tra hiển thị và phân loại thư tại hộp thư nhận.
+
+## 26/12/2026 — Tối ưu ảnh, dọn CSS và responsive
+
+- [x] Ảnh WebP responsive (logo 128/256w, poster 480/768/1080w), `srcset`/`sizes`, `width`/`height`, `loading="lazy"` cho poster, `fetchpriority="high"` cho logo, giữ nguyên favicon. Xem DEVELOPMENT_LOG.md.
+- [x] Dọn style.css: gộp rule trùng, xóa rule chết, sửa border-left thành border-right, scope selector, thêm `min-height: 100dvh`.
+- [x] Chốt thứ tự mobile: form trước, poster sau; desktop poster trái, form phải.
+- [x] Chốt hành vi sau khi gửi: giữ alert + chuyển hướng về https://khoacntt.thanhdong.edu.vn khi thành công; alert lý do và giữ dữ liệu khi lỗi.
+- [x] Test responsive tự động 8 kích thước 320–1440px và mock hành vi form: 99/99 đạt; test Apps Script 10/10.
+- [ ] Đo lại trên CDN/font thật, thiết bị thật và tên miền hosting trước khi phát hành.
+- [ ] Còn tồn đọng từ audit, chưa được duyệt xử lý: chặn lộ docs/mã nguồn khi serve bằng wrangler.jsonc, đưa config.js ra khỏi Git hoặc sửa README, bổ sung thông báo xử lý dữ liệu cá nhân, rà lại câu chữ trạng thái chưa xác nhận trong func.js.
+
+## 26/12/2026 — Cân đối banner, vừa một màn hình 1920x1080
+
+- [x] Giảm banner 277px → 200px, thu gọn nhịp dọc form; trang vừa 1920x1080 (nội dung kết thúc 979px).
+- [x] Test responsive 9 kích thước và mock hành vi: 112/112 PASS.
+- [ ] Đo lại trên trình duyệt thật có thanh địa chỉ (viewport thấp hơn 1080px) và CDN/font thật trước khi phát hành.
