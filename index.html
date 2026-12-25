@@ -34,7 +34,10 @@
                 <div class="hero-tag">
 
                     <div class="tag-icon">
-                        <img src="./bigsizeLogo.png" alt="">
+                        <img src="./bigsizeLogo-256.webp"
+                            srcset="./bigsizeLogo-128.webp 128w, ./bigsizeLogo-256.webp 256w"
+                            sizes="(max-width: 992px) 48px, 65px"
+                            width="128" height="128" alt="" fetchpriority="high" decoding="async">
                     </div>
 
                     <span>
@@ -56,7 +59,11 @@
 
                 <div class="seeding-section">
                     <div class="seeding-card">
-                        <img src="./seeding1.png" class="img-fluid" alt="Thông tin tuyển sinh và học bổng Khoa Công nghệ thông tin TDU" id="seeding_img">
+                        <img src="./seeding1-1080.webp"
+                            srcset="./seeding1-480.webp 480w, ./seeding1-768.webp 768w, ./seeding1-1080.webp 1080w"
+                            sizes="(max-width: 992px) calc(100vw - 40px), (max-width: 1160px) calc(100vw - 480px), 680px"
+                            width="1080" height="1080" loading="lazy" decoding="async"
+                            class="img-fluid" alt="Thông tin tuyển sinh và học bổng Khoa Công nghệ thông tin TDU" id="seeding_img">
                     </div>
 
                 </div>
@@ -72,7 +79,7 @@
                     </h2>
 
                     <p class="section-desc">
-                        Cán bộ Khoa Công nghệ thông tin sẽ dùng thông tin này để liên hệ tư vấn tuyển sinh.
+                        Giảng viên Khoa Công nghệ thông tin sẽ liên hệ tư vấn tuyển sinh.
                     </p>
 
                     <form id="registerForm" class="submit-box" method="post">
@@ -85,7 +92,7 @@
                             <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="24" placeholder="Số di động bắt đầu bằng 0 hoặc +84" required>
                         </div>
                         <div class="form-group">
-                            <label for="email">Email (không bắt buộc)</label>
+                            <label for="email">Email</label>
                             <input id="email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="Nhập email">
                         </div>
                         <div class="form-group">
@@ -94,11 +101,11 @@
                         </div>
                         <fieldset>
                             <legend>Hệ đào tạo <span>*</span></legend>
-                            <label><input type="radio" name="level" value="Đại học" required> Đại học</label>
+                            <label><input type="radio" name="level" value="Đại học" required> Đại học</label>   
                             <label><input type="radio" name="level" value="Liên thông"> Liên thông</label>
                             <label><input type="radio" name="level" value="Từ xa"> Từ xa</label>
                         </fieldset>
-                        <small>* Thông tin bắt buộc</small>
+                        <small style="color: #ff0000; font-size: 0.9em; font-style: italic;">* Thông tin bắt buộc</small>
                         <button type="submit" class="primary-btn" disabled>Gửi đăng ký</button>
                         <noscript>Vui lòng bật JavaScript để gửi đăng ký.</noscript>
                         <p id="feedback" role="status" aria-live="polite"></p>
